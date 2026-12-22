@@ -1,0 +1,31 @@
+name: Build EXE
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Set version 12.0
+        shell: bash
+        run: |
+          sed -i 's#<Version>0.9.0</Version>#<Version>12.0</Version>#' Directory.Build.props
+          sed -i 's#"0.9.0.0"#"12.0.0.0"#g; s#Version.ToString(3)#Version.ToString(2)#' src/Itachi.Setup/Setup.cs
+          sed -i 's#Version!.ToString(3)#Version!.ToString(2)#' src/Itachi.Control/Setup.cs
+          grep -q '<Version>12.0</Version>' Directory.Build.props
+      - name: Download small voice models
+        shell: bash
+        run: bash scripts/get-models.sh small
+      - name: Build installer
+        shell: pwsh
+        run: ./scripts/package.ps1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ITACHI-Setup-12.0
+          path: dist/release/*.exe
+          if-no-files-found: error
