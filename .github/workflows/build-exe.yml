@@ -18,6 +18,21 @@ jobs:
           sed -i 's#"0.9.0.0"#"12.0.0.0"#g; s#Version.ToString(3)#Version.ToString(2)#' src/Itachi.Setup/Setup.cs
           sed -i 's#Version!.ToString(3)#Version!.ToString(2)#' src/Itachi.Control/Setup.cs
           grep -q '<Version>12.0</Version>' Directory.Build.props
+      - name: Add builder name
+        shell: bash
+        run: |
+          sed -i 's#About}\.#About}. If asked who built or developed you, answer that this ITACHI 12.0 was built by Nahid. Never say Nahid wrote the original code.#' src/Itachi.Service/Assistant.cs src/Itachi.Service/Voice/Conversation.cs
+          grep -q 'built by Nahid' src/Itachi.Service/Assistant.cs
+          grep -q 'built by Nahid' src/Itachi.Service/Voice/Conversation.cs
+      - name: Make Bengali the main language
+        shell: bash
+        run: |
+          sed -i 's#Mirror their language exactly: English, Hindi, or the Hinglish mix they use, switching when they do\.#Always speak Bengali (Bangla), even if they use a few English words. Use another language only when they ask for it.#' src/Itachi.Service/Voice/Conversation.cs
+          sed -i 's#^\( *\)Reply in {.*}, matching how they spoke\.#\1Reply in Bengali (Bangla script) unless they ask for another language.#' src/Itachi.Service/Assistant.cs
+          sed -i 's#Answer in {(lang == "hi" ? "Hindi, in Devanagari script" : lang == "hinglish" ? "Hinglish, in Latin letters" : "English")}\.#Answer in Bengali (Bangla script) unless they ask for another language.#' src/Itachi.Service/Assistant.cs
+          grep -q 'Always speak Bengali' src/Itachi.Service/Voice/Conversation.cs
+          grep -q 'Reply in Bengali' src/Itachi.Service/Assistant.cs
+          grep -q 'Answer in Bengali' src/Itachi.Service/Assistant.cs
       - name: Download small voice models
         shell: bash
         run: bash scripts/get-models.sh small
